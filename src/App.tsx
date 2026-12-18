@@ -12,12 +12,14 @@ import { WaitlistModal } from "@/components/WaitlistModal";
 import { LoginModal } from "@/components/LoginModal";
 import { AdminWaitlistDrawer } from "@/components/AdminWaitlistDrawer";
 import { MobileRemoteView } from "@/components/MobileRemoteView";
+import { ContactInquiryModal } from "@/components/ContactInquiryModal";
 import type { UserSession } from "@/types";
 
 export function App() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const [userSession, setUserSession] = useState<UserSession | null>(null);
 
   // 스마트폰 전용 리모컨 모드 확인 (?mode=remote)
@@ -58,6 +60,9 @@ export function App() {
 
   const handleOpenAdmin = () => setAdminOpen(true);
   const handleCloseAdmin = () => setAdminOpen(false);
+
+  const handleOpenContact = () => setContactOpen(true);
+  const handleCloseContact = () => setContactOpen(false);
 
   const handleLoginSuccess = (session: UserSession) => {
     setUserSession(session);
@@ -100,6 +105,7 @@ export function App() {
         onOpenWaitlist={handleOpenWaitlist}
         onOpenLogin={handleOpenLogin}
         onOpenAdmin={handleOpenAdmin}
+        onOpenContact={handleOpenContact}
         onLogout={handleLogout}
       />
 
@@ -115,7 +121,11 @@ export function App() {
       </main>
 
       {/* 푸터 */}
-      <Footer onOpenWaitlist={handleOpenWaitlist} onOpenAdmin={handleOpenAdmin} />
+      <Footer
+        onOpenWaitlist={handleOpenWaitlist}
+        onOpenAdmin={handleOpenAdmin}
+        onOpenContact={handleOpenContact}
+      />
 
       {/* 14일 무료 체험 신청 모달 */}
       <WaitlistModal
@@ -134,6 +144,9 @@ export function App() {
 
       {/* 관리자 데이터 열람 및 CSV 다운로드 드로어 */}
       <AdminWaitlistDrawer isOpen={adminOpen} onClose={handleCloseAdmin} />
+
+      {/* 문의하기 모달 */}
+      <ContactInquiryModal isOpen={contactOpen} onClose={handleCloseContact} />
     </div>
   );
 }

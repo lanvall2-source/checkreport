@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ClipboardCheck, Shield, Menu, X, ArrowRight, UserCheck, LogOut, Sparkles, LogIn } from "lucide-react";
+import { ClipboardCheck, Shield, Menu, X, ArrowRight, UserCheck, LogOut, Sparkles, LogIn, Mail } from "lucide-react";
 import type { UserSession } from "@/types";
 
 interface NavbarProps {
@@ -7,6 +7,7 @@ interface NavbarProps {
   onOpenWaitlist: () => void;
   onOpenLogin: () => void;
   onOpenAdmin: () => void;
+  onOpenContact?: () => void;
   onLogout: () => void;
 }
 
@@ -15,6 +16,7 @@ export function Navbar({
   onOpenWaitlist,
   onOpenLogin,
   onOpenAdmin,
+  onOpenContact,
   onLogout,
 }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -78,7 +80,18 @@ export function Navbar({
           </nav>
 
           {/* 우측 로그인 세션 & CTA 버튼 */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2.5">
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="text-xs font-bold text-emerald-700 hover:text-emerald-800 px-3 py-2 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                title="담당자 문의하기 (lanvall2@gmail.com)"
+              >
+                <Mail className="w-3.5 h-3.5 text-emerald-600" />
+                <span>문의하기</span>
+              </button>
+            )}
             {userSession ? (
               /* 로그인 상태 */
               <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl shadow-2xs">
@@ -221,6 +234,19 @@ export function Navbar({
             >
               자주 묻는 질문 (FAQ)
             </a>
+            {onOpenContact && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenContact();
+                }}
+                className="w-full text-left px-3 py-2 text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg flex items-center gap-1.5"
+              >
+                <Mail className="w-4 h-4 text-emerald-600" />
+                <span>문의하기 (lanvall2@gmail.com)</span>
+              </button>
+            )}
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-3">
               {!userSession ? (
                 <>

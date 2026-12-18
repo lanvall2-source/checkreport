@@ -1,12 +1,13 @@
 import React from "react";
-import { ClipboardCheck, Shield, Heart } from "lucide-react";
+import { ClipboardCheck, Shield, Heart, Mail } from "lucide-react";
 
 interface FooterProps {
   onOpenWaitlist: () => void;
   onOpenAdmin: () => void;
+  onOpenContact?: () => void;
 }
 
-export function Footer({ onOpenWaitlist, onOpenAdmin }: FooterProps) {
+export function Footer({ onOpenWaitlist, onOpenAdmin, onOpenContact }: FooterProps) {
   return (
     <footer className="bg-slate-900 text-slate-400 py-16 text-xs font-medium">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,7 +26,12 @@ export function Footer({ onOpenWaitlist, onOpenAdmin }: FooterProps) {
               PC에서 점검표를 만들고 모바일에서 점검하면 공문 규격 A4 사진대지와 안전 보고서가 1초 만에 자동 생성되는 현장 점검 자동화 SaaS 솔루션입니다.
             </p>
             <div className="text-[11px] text-slate-500 space-y-1">
-              <div>체크리포트 | 고객지원: support@checkreport.kr</div>
+              <div>
+                체크리포트 | 고객지원:{" "}
+                <a href="mailto:lanvall2@gmail.com" className="underline hover:text-slate-300">
+                  lanvall2@gmail.com
+                </a>
+              </div>
               <div>사업장: 서울특별시 서초구 강남대로 | 안전 및 품질 검증 시스템</div>
             </div>
           </div>
@@ -61,6 +67,18 @@ export function Footer({ onOpenWaitlist, onOpenAdmin }: FooterProps) {
                   <span>관리자 로그인 (신청자 명단)</span>
                 </button>
               </li>
+              {onOpenContact && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenContact}
+                    className="hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer font-bold text-emerald-400"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>문의하기 (lanvall2@gmail.com)</span>
+                  </button>
+                </li>
+              )}
               <li className="text-slate-500 pt-2 text-[11px]">
                 TLS 1.3 암호화 보안 전송 및 중대재해처벌법 대비 클라우드 보관
               </li>
