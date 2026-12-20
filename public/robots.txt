@@ -4,13 +4,29 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-# 네이버 검색로봇 (Yeti) 명시 허용
 User-agent: Yeti
 Allow: /
 
-# 구글 검색로봇 (Googlebot) 명시 허용
 User-agent: Googlebot
 Allow: /
 
-# 사이트맵 경로
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# LLMs context: https://checkreport.vercel.app/llms.txt
 Sitemap: https://checkreport.vercel.app/sitemap.xml
