@@ -339,10 +339,37 @@ export default async function handler(req: any, res: any) {
   }
 
   if (emailSent) {
+    let autoReplySent = false;
+    const hasCustomFrom = Boolean(
+      fromEmail && !fromEmail.toLowerCase().includes("onboarding@resend.dev")
+    );
+    if (resendApiKey && hasCustomFrom && inquiry.email.toLowerCase() !== adminEmail.toLowerCase()) {
+      try {
+        const autoRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [inquiry.email],
+            reply_to: adminEmail,
+            subject: `[${SERVICE_NAME}] 문의가 정상적으로 접수되었습니다 (${inquiryId})`,
+            html: `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"/></head><body style="font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;background:#f8fafc;padding:24px;color:#0f172a;"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;"><h2 style="margin:0 0 12px;font-size:18px;">문의가 정상적으로 접수되었습니다</h2><p style="font-size:14px;line-height:1.6;">안녕하세요, <strong>${escapeHtml(inquiry.name)}</strong>님.<br/><strong>${escapeHtml(SERVICE_NAME)}</strong>에 문의해 주셔서 감사합니다. 담당자가 확인 후 회신드리겠습니다.</p><div style="margin:16px 0;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;"><div><strong>접수번호:</strong> ${escapeHtml(inquiryId)}</div><div><strong>문의 유형:</strong> ${escapeHtml(inquiry.category)}</div></div><p style="font-size:12px;color:#64748b;margin:0;">추가 회신이 필요하시면 이 메일에 바로 답장해 주세요 (${escapeHtml(adminEmail)}).</p></div></body></html>`,
+            text: `[${SERVICE_NAME}] 문의 접수 확인\n접수번호: ${inquiryId}\n문의 유형: ${inquiry.category}\n담당자가 확인 후 ${adminEmail}에서 회신드리겠습니다.`,
+          }),
+        });
+        autoReplySent = autoRes.ok;
+      } catch (err: any) {
+        console.error("Auto-reply failed:", err?.message || err);
+      }
+    }
     sendJson(res, 200, {
       success: true,
       inquiryId,
       emailSent: true,
+      autoReplySent,
       emailId,
       savedToCrm,
       recipient: adminEmail,
