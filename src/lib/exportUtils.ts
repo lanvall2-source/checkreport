@@ -1,5 +1,6 @@
 import type { InspectionSite, DailyWorkLog } from "@/types";
 import { printInspectionReport } from "@/components/ReportPrintModal";
+import { escapeHtml, sanitizeImageUrl } from "@/lib/htmlSafe";
 
 /**
  * 안전한 파일명을 위해 특수문자 제거
@@ -265,39 +266,39 @@ function createPrintHtmlElement(site: InspectionSite): HTMLElement {
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px;">
       <tr>
         <th style="border: 1px solid #cbd5e1; padding: 6px 10px; background: #f8fafc; text-align: left; width: 110px;">점검 현장명</th>
-        <td style="border: 1px solid #cbd5e1; padding: 6px 10px; font-weight: bold;">${site.siteName}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px; font-weight: bold;">${escapeHtml(site.siteName)}</td>
         <th style="border: 1px solid #cbd5e1; padding: 6px 10px; background: #f8fafc; text-align: left; width: 110px;">점검 일자</th>
-        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${currentDate}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${escapeHtml(currentDate)}</td>
       </tr>
       <tr>
         <th style="border: 1px solid #cbd5e1; padding: 6px 10px; background: #f8fafc; text-align: left;">현장 위치</th>
-        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${site.address}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${escapeHtml(site.address)}</td>
         <th style="border: 1px solid #cbd5e1; padding: 6px 10px; background: #f8fafc; text-align: left;">발주처 / 고객사</th>
-        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${site.client}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${escapeHtml(site.client)}</td>
       </tr>
       <tr>
         <th style="border: 1px solid #cbd5e1; padding: 6px 10px; background: #f8fafc; text-align: left;">적용 점검표</th>
-        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${site.templateTitle}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${escapeHtml(site.templateTitle)}</td>
         <th style="border: 1px solid #cbd5e1; padding: 6px 10px; background: #f8fafc; text-align: left;">점검 책임자</th>
-        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${site.managerName} (${site.managerPhone})</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${escapeHtml(site.managerName)} (${escapeHtml(site.managerPhone)})</td>
       </tr>
     </table>
 
     <div style="display: flex; gap: 8px; margin-bottom: 16px;">
       <div style="flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; text-align: center; background: #f8fafc;">
-        <div style="font-size: 16px; font-weight: 900; color: #0f172a;">${site.totalItems}건</div>
+        <div style="font-size: 16px; font-weight: 900; color: #0f172a;">${escapeHtml(site.totalItems)}건</div>
         <div style="font-size: 10px; color: #64748b; font-weight: bold;">총 점검 항목</div>
       </div>
       <div style="flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; text-align: center; background: #f8fafc;">
-        <div style="font-size: 16px; font-weight: 900; color: #16a34a;">${site.completedItems}건</div>
+        <div style="font-size: 16px; font-weight: 900; color: #16a34a;">${escapeHtml(site.completedItems)}건</div>
         <div style="font-size: 10px; color: #64748b; font-weight: bold;">합격 항목</div>
       </div>
       <div style="flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; text-align: center; background: #f8fafc;">
-        <div style="font-size: 16px; font-weight: 900; color: #dc2626;">${site.failedItems}건</div>
+        <div style="font-size: 16px; font-weight: 900; color: #dc2626;">${escapeHtml(site.failedItems)}건</div>
         <div style="font-size: 10px; color: #64748b; font-weight: bold;">지적 항목</div>
       </div>
       <div style="flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; text-align: center; background: #f8fafc;">
-        <div style="font-size: 16px; font-weight: 900; color: #2563eb;">${site.progressPercent}%</div>
+        <div style="font-size: 16px; font-weight: 900; color: #2563eb;">${escapeHtml(site.progressPercent)}%</div>
         <div style="font-size: 10px; color: #64748b; font-weight: bold;">점검 진행률</div>
       </div>
     </div>
@@ -308,27 +309,33 @@ function createPrintHtmlElement(site: InspectionSite): HTMLElement {
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px;">
       ${site.items
-        .map(
-          (item, idx) => `
-        <div style="border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; font-size: 10px; page-break-inside: avoid;">
-          ${
-            item.photoAfter
-              ? `
+        .map((item, idx) => {
+          const safeBefore = sanitizeImageUrl(item.photoBefore);
+          const safeAfter = sanitizeImageUrl(item.photoAfter);
+          const photoHtml = safeAfter
+            ? `
                 <div style="display: flex; height: 140px;">
                   <div style="flex: 1; position: relative; border-right: 1px solid #cbd5e1;">
-                    <img src="${item.photoBefore}" style="width: 100%; height: 100%; object-fit: cover;" alt="조치전" />
+                    ${
+                      safeBefore
+                        ? `<img src="${safeBefore}" style="width: 100%; height: 100%; object-fit: cover;" alt="조치전" />`
+                        : `<div style="width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8;">사진 미등록</div>`
+                    }
                     <span style="position: absolute; bottom: 3px; left: 3px; background: rgba(220,38,38,0.9); color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: bold;">조치 전</span>
                   </div>
                   <div style="flex: 1; position: relative;">
-                    <img src="${item.photoAfter}" style="width: 100%; height: 100%; object-fit: cover;" alt="조치후" />
+                    <img src="${safeAfter}" style="width: 100%; height: 100%; object-fit: cover;" alt="조치후" />
                     <span style="position: absolute; bottom: 3px; left: 3px; background: rgba(22,163,74,0.9); color: #fff; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: bold;">조치 후</span>
                   </div>
                 </div>
               `
-              : item.photoBefore
-              ? `<img src="${item.photoBefore}" style="width: 100%; height: 140px; object-fit: cover; display: block;" alt="점검사진" />`
-              : `<div style="height: 140px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8;">사진 미등록</div>`
-          }
+            : safeBefore
+            ? `<img src="${safeBefore}" style="width: 100%; height: 140px; object-fit: cover; display: block;" alt="점검사진" />`
+            : `<div style="height: 140px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8;">사진 미등록</div>`;
+
+          return `
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; font-size: 10px; page-break-inside: avoid;">
+          ${photoHtml}
           <div style="padding: 8px 10px; border-top: 1px solid #cbd5e1;">
             <div>
               <span style="display: inline-block; padding: 1px 5px; border-radius: 3px; font-weight: bold; font-size: 9px; background: ${
@@ -336,16 +343,16 @@ function createPrintHtmlElement(site: InspectionSite): HTMLElement {
               }">
                 ${item.status === "pass" ? "적합 (합격)" : "부적합 (지적사항)"}
               </span>
-              <span style="color: #64748b; font-weight: bold; margin-left: 4px;">No.${idx + 1} [${item.category}]</span>
+              <span style="color: #64748b; font-weight: bold; margin-left: 4px;">No.${idx + 1} [${escapeHtml(item.category)}]</span>
             </div>
-            <div style="font-weight: bold; margin-top: 4px; font-size: 11px;">${item.title}</div>
-            <div style="color: #64748b; margin-top: 2px;">기준: ${item.standard}</div>
-            ${item.defectLocation ? `<div style="color: #2563eb; margin-top: 2px; font-weight: bold;">위치: ${item.defectLocation}</div>` : ""}
-            ${item.actionNotes ? `<div style="color: #dc2626; margin-top: 2px; font-weight: bold;">조치: ${item.actionNotes}</div>` : ""}
+            <div style="font-weight: bold; margin-top: 4px; font-size: 11px;">${escapeHtml(item.title)}</div>
+            <div style="color: #64748b; margin-top: 2px;">기준: ${escapeHtml(item.standard)}</div>
+            ${item.defectLocation ? `<div style="color: #2563eb; margin-top: 2px; font-weight: bold;">위치: ${escapeHtml(item.defectLocation)}</div>` : ""}
+            ${item.actionNotes ? `<div style="color: #dc2626; margin-top: 2px; font-weight: bold;">조치: ${escapeHtml(item.actionNotes)}</div>` : ""}
           </div>
         </div>
-      `
-        )
+      `;
+        })
         .join("")}
     </div>
 

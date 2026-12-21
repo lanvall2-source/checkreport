@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Mail, Shield, CheckCircle2, Sparkles, ArrowRight, Lock, AlertCircle, Info } from "lucide-react";
-import type { UserSession, WaitlistSubmission } from "@/types";
+import type { UserSession } from "@/types";
+import { findWaitlistByEmail } from "@/lib/storage";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -16,6 +17,15 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess, onOpenAdmin }: Log
   const [adminError, setAdminError] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleQuickEmail = (quickEmail: string) => {
@@ -29,21 +39,13 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess, onOpenAdmin }: Log
       return;
     }
 
-    // 로컬 스토리지에서 이전 신청 내역 검색
+    // 로컬 스토리지에서 이전 신청 내역 검색 (신규 키 우선, 구 키 하위 호환)
     let companyName = "(주)체크리포트";
     let managerName = "김성우 대표";
-    try {
-      const stored = localStorage.getItem("checkreport_waitlist");
-      if (stored) {
-        const list: WaitlistSubmission[] = JSON.parse(stored);
-        const matched = list.find((item) => item.email.toLowerCase() === email.trim().toLowerCase());
-        if (matched) {
-          companyName = matched.companyName || companyName;
-          managerName = matched.managerName || managerName;
-        }
-      }
-    } catch {
-      // ignore
+    const matched = findWaitlistByEmail(email);
+    if (matched) {
+      companyName = matched.companyName || companyName;
+      managerName = matched.managerName || managerName;
     }
 
     const session: UserSession = {
@@ -73,9 +75,12 @@ export function LoginModal({ isOpen, onClose, onLoginSuccess, onOpenAdmin }: Log
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+        className="relative my-auto w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 상단 닫기 버튼 */}

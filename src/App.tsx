@@ -20,6 +20,7 @@ export function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [contactPrefill, setContactPrefill] = useState<{ category?: string; message?: string }>({});
   const [userSession, setUserSession] = useState<UserSession | null>(null);
 
   // 스마트폰 전용 리모컨 모드 확인 (?mode=remote)
@@ -61,8 +62,14 @@ export function App() {
   const handleOpenAdmin = () => setAdminOpen(true);
   const handleCloseAdmin = () => setAdminOpen(false);
 
-  const handleOpenContact = () => setContactOpen(true);
-  const handleCloseContact = () => setContactOpen(false);
+  const handleOpenContact = (opts?: { category?: string; message?: string }) => {
+    setContactPrefill(opts || {});
+    setContactOpen(true);
+  };
+  const handleCloseContact = () => {
+    setContactOpen(false);
+    setContactPrefill({});
+  };
 
   const handleLoginSuccess = (session: UserSession) => {
     setUserSession(session);
@@ -105,7 +112,7 @@ export function App() {
         onOpenWaitlist={handleOpenWaitlist}
         onOpenLogin={handleOpenLogin}
         onOpenAdmin={handleOpenAdmin}
-        onOpenContact={handleOpenContact}
+        onOpenContact={() => handleOpenContact()}
         onLogout={handleLogout}
       />
 
@@ -116,7 +123,10 @@ export function App() {
         <DualInspectionDemo userSession={userSession} />
         <ProblemSection />
         <TemplateShowcase />
-        <PricingSection onOpenWaitlist={handleOpenWaitlist} />
+        <PricingSection
+          onOpenWaitlist={handleOpenWaitlist}
+          onOpenContact={handleOpenContact}
+        />
         <FaqSection />
       </main>
 
@@ -124,7 +134,7 @@ export function App() {
       <Footer
         onOpenWaitlist={handleOpenWaitlist}
         onOpenAdmin={handleOpenAdmin}
-        onOpenContact={handleOpenContact}
+        onOpenContact={() => handleOpenContact()}
       />
 
       {/* 14일 무료 체험 신청 모달 */}
@@ -146,7 +156,12 @@ export function App() {
       <AdminWaitlistDrawer isOpen={adminOpen} onClose={handleCloseAdmin} />
 
       {/* 문의하기 모달 */}
-      <ContactInquiryModal isOpen={contactOpen} onClose={handleCloseContact} />
+      <ContactInquiryModal
+        isOpen={contactOpen}
+        onClose={handleCloseContact}
+        defaultCategory={contactPrefill.category}
+        defaultMessage={contactPrefill.message}
+      />
     </div>
   );
 }

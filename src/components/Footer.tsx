@@ -32,7 +32,7 @@ export function Footer({ onOpenWaitlist, onOpenAdmin, onOpenContact }: FooterPro
                   lanvall2@gmail.com
                 </a>
               </div>
-              <div>사업장: 서울특별시 서초구 강남대로 | 안전 및 품질 검증 시스템</div>
+              <div>상호: 트리니티 (사업자등록번호 412-11-52425) | 대표: 김성우 | 서울특별시 광진구 용마산로32길 23, 301호(중곡동, 덕산빌라)</div>
             </div>
           </div>
 

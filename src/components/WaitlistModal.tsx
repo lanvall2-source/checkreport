@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { X, CheckCircle2, ShieldCheck, Building2, User, Mail, Phone, Briefcase } from "lucide-react";
 import { INDUSTRY_OPTIONS } from "@/lib/constants";
 import { saveWaitlistSubmission } from "@/lib/storage";
@@ -80,7 +80,7 @@ export function WaitlistModal({ isOpen, onClose, onAutoLogin }: WaitlistModalPro
     handleResetAndClose();
   };
 
-  const handleResetAndClose = () => {
+  const handleResetAndClose = useCallback(() => {
     setIsSuccess(false);
     setErrorMessage(null);
     setCompanyName("");
@@ -89,11 +89,26 @@ export function WaitlistModal({ isOpen, onClose, onAutoLogin }: WaitlistModalPro
     setPhone("");
     setPrivacyAgreed(false);
     onClose();
-  };
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleResetAndClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, handleResetAndClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl border border-[#E2E8F0] shadow-2xl max-w-lg w-full p-6 sm:p-8 relative overflow-hidden animate-in zoom-in-95 duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={handleResetAndClose}
+    >
+      <div
+        className="my-auto bg-white rounded-3xl border border-[#E2E8F0] shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative animate-in zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* 닫기 버튼 */}
         <button
           onClick={handleResetAndClose}
@@ -116,7 +131,7 @@ export function WaitlistModal({ isOpen, onClose, onAutoLogin }: WaitlistModalPro
 
             <p className="text-sm text-slate-600 leading-relaxed font-medium">
               <strong className="text-slate-900">{companyName}</strong> ({managerName} 님), 반갑습니다. <br />
-              입력해주신 이메일(<span className="text-[#2563EB] font-bold">{email}</span>)로 서비스 계정 활성화 안내 및 모바일 점검 링크가 발송되었습니다.
+              신청 이메일(<span className="text-[#2563EB] font-bold">{email}</span>)로 무료 체험이 접수되었으며, 아래 버튼으로 바로 1초 로그인하여 시작하실 수 있습니다.
             </p>
 
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500 text-left space-y-1.5">

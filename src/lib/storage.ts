@@ -1,6 +1,7 @@
 import type { WaitlistSubmission } from "@/types";
 
 const STORAGE_KEY = "checkreport_waitlist_submissions_v1";
+const LEGACY_STORAGE_KEY = "checkreport_waitlist";
 
 export function loadWaitlist(): WaitlistSubmission[] {
   try {
@@ -10,6 +11,31 @@ export function loadWaitlist(): WaitlistSubmission[] {
   } catch (err) {
     console.error("체크리포트 신청자 데이터 로드 실패:", err);
     return [];
+  }
+}
+
+export function findWaitlistByEmail(email: string): WaitlistSubmission | null {
+  const target = email.trim().toLowerCase();
+  if (!target) return null;
+
+  const primaryList = loadWaitlist();
+  const primaryMatch = primaryList.find(
+    (item) => typeof item.email === "string" && item.email.trim().toLowerCase() === target
+  );
+  if (primaryMatch) return primaryMatch;
+
+  try {
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!legacyRaw) return null;
+    const legacyList: WaitlistSubmission[] = JSON.parse(legacyRaw);
+    if (!Array.isArray(legacyList)) return null;
+    return (
+      legacyList.find(
+        (item) => typeof item.email === "string" && item.email.trim().toLowerCase() === target
+      ) || null
+    );
+  } catch {
+    return null;
   }
 }
 
