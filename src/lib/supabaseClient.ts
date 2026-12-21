@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 // 환경변수 우선, 없으면 로컬스토리지에 저장된 사용자 정의 Supabase 설정 확인
 const envUrl = import.meta.env.VITE_SUPABASE_URL || "";
@@ -24,9 +24,19 @@ if (typeof window !== "undefined" && (!cachedUrl || !cachedKey)) {
 
 export const isSupabaseConfigured = Boolean(cachedUrl && cachedKey);
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(cachedUrl, cachedKey)
-  : null;
+let cachedClient: SupabaseClient | null = null;
+
+/**
+ * Supabase SDK를 필요 시점에만 동적 로드(lazy-load)하여 초기 번들 크기를 줄입니다.
+ */
+export async function getSupabaseClient(): Promise<SupabaseClient | null> {
+  if (!isSupabaseConfigured) return null;
+  if (cachedClient) return cachedClient;
+
+  const { createClient } = await import("@supabase/supabase-js");
+  cachedClient = createClient(cachedUrl, cachedKey);
+  return cachedClient;
+}
 
 /**
  * 런타임에서 Supabase 연결 정보 동적 저장 (설정 모달용)

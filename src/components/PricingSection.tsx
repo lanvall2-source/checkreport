@@ -1,7 +1,14 @@
 import React from "react";
 import { Check, ArrowRight, ShieldCheck, FileText, Mail } from "lucide-react";
 import { PRICING_PLANS } from "@/lib/constants";
-import { openCheckReportQuotePrintWindow, parseMonthlyPrice } from "@/lib/quotePrint";
+
+function parsePlanPrice(priceLabel: string): number | null {
+  if (!priceLabel || priceLabel.includes("맞춤")) return null;
+  const digits = priceLabel.replace(/[^\d]/g, "");
+  if (!digits) return null;
+  const value = Number.parseInt(digits, 10);
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
 
 interface ContactPrefillOptions {
   category?: string;
@@ -55,7 +62,7 @@ export function PricingSection({ onOpenWaitlist, onOpenContact }: PricingSection
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch max-w-7xl mx-auto">
           {PRICING_PLANS.map((plan, index) => {
-            const monthlySupplyPrice = parseMonthlyPrice(plan.price);
+            const monthlySupplyPrice = parsePlanPrice(plan.price);
             const isCustomQuote = monthlySupplyPrice === null;
 
             return (
@@ -125,14 +132,18 @@ export function PricingSection({ onOpenWaitlist, onOpenContact }: PricingSection
                   {monthlySupplyPrice !== null ? (
                     <button
                       type="button"
-                      onClick={() =>
-                        openCheckReportQuotePrintWindow({
-                          planName: plan.name,
-                          monthlySupplyPrice,
-                          description: plan.description,
-                          features: plan.features,
-                        })
-                      }
+                      onClick={() => {
+                        void import("@/lib/quotePrint").then(
+                          ({ openCheckReportQuotePrintWindow }) => {
+                            openCheckReportQuotePrintWindow({
+                              planName: plan.name,
+                              monthlySupplyPrice,
+                              description: plan.description,
+                              features: plan.features,
+                            });
+                          }
+                        );
+                      }}
                       className="w-full py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />

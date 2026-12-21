@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { RoiMetricsSection } from "@/components/RoiMetricsSection";
@@ -8,12 +8,23 @@ import { TemplateShowcase } from "@/components/TemplateShowcase";
 import { PricingSection } from "@/components/PricingSection";
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
-import { WaitlistModal } from "@/components/WaitlistModal";
-import { LoginModal } from "@/components/LoginModal";
-import { AdminWaitlistDrawer } from "@/components/AdminWaitlistDrawer";
-import { MobileRemoteView } from "@/components/MobileRemoteView";
-import { ContactInquiryModal } from "@/components/ContactInquiryModal";
 import type { UserSession } from "@/types";
+
+const WaitlistModal = lazy(() =>
+  import("@/components/WaitlistModal").then((m) => ({ default: m.WaitlistModal }))
+);
+const LoginModal = lazy(() =>
+  import("@/components/LoginModal").then((m) => ({ default: m.LoginModal }))
+);
+const AdminWaitlistDrawer = lazy(() =>
+  import("@/components/AdminWaitlistDrawer").then((m) => ({ default: m.AdminWaitlistDrawer }))
+);
+const MobileRemoteView = lazy(() =>
+  import("@/components/MobileRemoteView").then((m) => ({ default: m.MobileRemoteView }))
+);
+const ContactInquiryModal = lazy(() =>
+  import("@/components/ContactInquiryModal").then((m) => ({ default: m.ContactInquiryModal }))
+);
 
 export function App() {
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -96,10 +107,18 @@ export function App() {
   // 1. 스마트폰 카메라 촬영 전용 리모트 모드 화면
   if (isRemoteMode) {
     return (
-      <MobileRemoteView
-        initialSiteId={remoteSiteId}
-        onExitRemote={handleExitRemote}
-      />
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white text-sm">
+            모바일 점검 화면을 불러오는 중...
+          </div>
+        }
+      >
+        <MobileRemoteView
+          initialSiteId={remoteSiteId}
+          onExitRemote={handleExitRemote}
+        />
+      </Suspense>
     );
   }
 
@@ -137,31 +156,38 @@ export function App() {
         onOpenContact={() => handleOpenContact()}
       />
 
-      {/* 14일 무료 체험 신청 모달 */}
-      <WaitlistModal
-        isOpen={waitlistOpen}
-        onClose={handleCloseWaitlist}
-        onAutoLogin={handleLoginSuccess}
-      />
+      {/* 조건부 Lazy 모달 & 드로어 (열 때만 청크 다운로드) */}
+      <Suspense fallback={null}>
+        {waitlistOpen && (
+          <WaitlistModal
+            isOpen={waitlistOpen}
+            onClose={handleCloseWaitlist}
+            onAutoLogin={handleLoginSuccess}
+          />
+        )}
 
-      {/* 1초 이메일 간편 로그인 모달 */}
-      <LoginModal
-        isOpen={loginOpen}
-        onClose={handleCloseLogin}
-        onLoginSuccess={handleLoginSuccess}
-        onOpenAdmin={handleOpenAdmin}
-      />
+        {loginOpen && (
+          <LoginModal
+            isOpen={loginOpen}
+            onClose={handleCloseLogin}
+            onLoginSuccess={handleLoginSuccess}
+            onOpenAdmin={handleOpenAdmin}
+          />
+        )}
 
-      {/* 관리자 데이터 열람 및 CSV 다운로드 드로어 */}
-      <AdminWaitlistDrawer isOpen={adminOpen} onClose={handleCloseAdmin} />
+        {adminOpen && (
+          <AdminWaitlistDrawer isOpen={adminOpen} onClose={handleCloseAdmin} />
+        )}
 
-      {/* 문의하기 모달 */}
-      <ContactInquiryModal
-        isOpen={contactOpen}
-        onClose={handleCloseContact}
-        defaultCategory={contactPrefill.category}
-        defaultMessage={contactPrefill.message}
-      />
+        {contactOpen && (
+          <ContactInquiryModal
+            isOpen={contactOpen}
+            onClose={handleCloseContact}
+            defaultCategory={contactPrefill.category}
+            defaultMessage={contactPrefill.message}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

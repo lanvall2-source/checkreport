@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { HardHat, Building, Store, Factory, ArrowRight, Check, FileSpreadsheet, Download, CheckCircle2, Sparkles } from "lucide-react";
-import { downloadFreeTemplate } from "@/lib/exportUtils";
 
 export function TemplateShowcase() {
   const [activeTab, setActiveTab] = useState<number>(0);
@@ -9,6 +8,7 @@ export function TemplateShowcase() {
   const handleDownloadTemplate = async (type: "dailylog" | "photobook" | "safety" | "facility") => {
     setDownloading(type);
     try {
+      const { downloadFreeTemplate } = await import("@/lib/exportUtils");
       await downloadFreeTemplate(type);
     } finally {
       setDownloading(null);

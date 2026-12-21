@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
   MonitorCheck,
   Smartphone,
@@ -25,15 +25,23 @@ import {
 } from "lucide-react";
 import { DEMO_SITES } from "@/lib/constants";
 import { compressImage } from "@/lib/imageCompressor";
-import { exportToExcel, exportToPdf, printInspectionReport } from "@/lib/exportUtils";
 import { stampPhotoWithWatermark } from "@/lib/watermarkEngine";
-import { DailyWorkLogTab } from "./DailyWorkLogTab";
-import { RemoteQrModal } from "./RemoteQrModal";
-import { SiteBuilderModal } from "./SiteBuilderModal";
-import { SupabaseSettingsModal } from "./SupabaseSettingsModal";
 import { saveSitesToCloud, fetchSitesFromCloud } from "@/lib/cloudStore";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
 import type { InspectionSite, CheckItem, InspectionStatus, UserSession } from "@/types";
+
+const DailyWorkLogTab = lazy(() =>
+  import("./DailyWorkLogTab").then((m) => ({ default: m.DailyWorkLogTab }))
+);
+const RemoteQrModal = lazy(() =>
+  import("./RemoteQrModal").then((m) => ({ default: m.RemoteQrModal }))
+);
+const SiteBuilderModal = lazy(() =>
+  import("./SiteBuilderModal").then((m) => ({ default: m.SiteBuilderModal }))
+);
+const SupabaseSettingsModal = lazy(() =>
+  import("./SupabaseSettingsModal").then((m) => ({ default: m.SupabaseSettingsModal }))
+);
 
 interface DualInspectionDemoProps {
   userSession?: UserSession | null;
@@ -148,6 +156,7 @@ export function DualInspectionDemo({ userSession }: DualInspectionDemoProps = {}
     setIsExportingExcel(true);
     setSyncToast("엑셀 보고서 (.xlsx) 생성 중...");
     try {
+      const { exportToExcel } = await import("@/lib/exportUtils");
       await exportToExcel(currentSite);
       setSyncToast("엑셀 파일 (.xlsx) 다운로드가 완료되었습니다.");
       setTimeout(() => setSyncToast(null), 3000);
@@ -164,6 +173,7 @@ export function DualInspectionDemo({ userSession }: DualInspectionDemoProps = {}
     setIsExportingPdf(true);
     setSyncToast("A4 PDF 보고서 고해상도 변환 중...");
     try {
+      const { exportToPdf } = await import("@/lib/exportUtils");
       await exportToPdf(currentSite, "report-preview-sheet");
       setSyncToast("PDF 보고서 파일 다운로드가 완료되었습니다.");
       setTimeout(() => setSyncToast(null), 3000);
@@ -389,7 +399,11 @@ export function DualInspectionDemo({ userSession }: DualInspectionDemoProps = {}
 
               {/* 인쇄창 열기 */}
               <button
-                onClick={() => printInspectionReport(currentSite)}
+                onClick={() => {
+                  void import("@/lib/exportUtils").then(({ printInspectionReport }) => {
+                    printInspectionReport(currentSite);
+                  });
+                }}
                 title="A4 인쇄 대화상자 열기"
                 className="px-2.5 sm:px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer text-xs whitespace-nowrap active:scale-95"
               >
@@ -774,7 +788,11 @@ export function DualInspectionDemo({ userSession }: DualInspectionDemoProps = {}
 
                     {/* 인쇄 대화상자 */}
                     <button
-                      onClick={() => printInspectionReport(currentSite)}
+                      onClick={() => {
+                        void import("@/lib/exportUtils").then(({ printInspectionReport }) => {
+                          printInspectionReport(currentSite);
+                        });
+                      }}
                       className="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-98 whitespace-nowrap"
                     >
                       <Printer className="w-4 h-4" />
@@ -861,49 +879,63 @@ export function DualInspectionDemo({ userSession }: DualInspectionDemoProps = {}
             {/* 탭 4: 현장공정노트 (작업일보 자동 보고서) */}
             {/* ========================================================= */}
             {activeTab === "dailylog" && (
-              <DailyWorkLogTab
-                site={currentSite}
-                onUpdateSite={(updatedSite) => {
-                  const updatedSites = sites.map((s) => (s.id === updatedSite.id ? updatedSite : s));
-                  setSites(updatedSites);
-                  try {
-                    localStorage.setItem("checkreport_sites", JSON.stringify(updatedSites));
-                  } catch {
-                    // ignore
-                  }
-                  saveSitesToCloud(updatedSites, userSession?.email);
-                }}
-                onNotify={(msg) => {
-                  setSyncToast(msg);
-                  setTimeout(() => setSyncToast(null), 3500);
-                }}
-              />
+              <Suspense
+                fallback={
+                  <div className="p-8 text-center text-sm text-slate-500">
+                    작업일보 모듈을 불러오는 중...
+                  </div>
+                }
+              >
+                <DailyWorkLogTab
+                  site={currentSite}
+                  onUpdateSite={(updatedSite) => {
+                    const updatedSites = sites.map((s) => (s.id === updatedSite.id ? updatedSite : s));
+                    setSites(updatedSites);
+                    try {
+                      localStorage.setItem("checkreport_sites", JSON.stringify(updatedSites));
+                    } catch {
+                      // ignore
+                    }
+                    saveSitesToCloud(updatedSites, userSession?.email);
+                  }}
+                  onNotify={(msg) => {
+                    setSyncToast(msg);
+                    setTimeout(() => setSyncToast(null), 3500);
+                  }}
+                />
+              </Suspense>
             )}
           </div>
         </div>
 
-        {/* 스마트폰 QR 연동 모달 */}
-        <RemoteQrModal
-          isOpen={qrModalOpen}
-          onClose={() => setQrModalOpen(false)}
-          siteId={selectedSiteId}
-          siteName={currentSite.siteName}
-        />
+        {/* 조건부 Lazy 모달 */}
+        <Suspense fallback={null}>
+          {qrModalOpen && (
+            <RemoteQrModal
+              isOpen={qrModalOpen}
+              onClose={() => setQrModalOpen(false)}
+              siteId={selectedSiteId}
+              siteName={currentSite.siteName}
+            />
+          )}
 
-        {/* 새 점검 현장 등록 & 점검표 빌더 모달 */}
-        <SiteBuilderModal
-          isOpen={builderModalOpen}
-          onClose={() => setBuilderModalOpen(false)}
-          onCreated={handleCreateSite}
-          defaultCompanyName={userSession?.companyName}
-          defaultManagerName={userSession?.managerName}
-        />
+          {builderModalOpen && (
+            <SiteBuilderModal
+              isOpen={builderModalOpen}
+              onClose={() => setBuilderModalOpen(false)}
+              onCreated={handleCreateSite}
+              defaultCompanyName={userSession?.companyName}
+              defaultManagerName={userSession?.managerName}
+            />
+          )}
 
-        {/* Supabase 클라우드 데이터베이스 설정 모달 */}
-        <SupabaseSettingsModal
-          isOpen={supabaseModalOpen}
-          onClose={() => setSupabaseModalOpen(false)}
-        />
+          {supabaseModalOpen && (
+            <SupabaseSettingsModal
+              isOpen={supabaseModalOpen}
+              onClose={() => setSupabaseModalOpen(false)}
+            />
+          )}
+        </Suspense>
       </div>
     </section>
   );
