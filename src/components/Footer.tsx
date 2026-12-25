@@ -1,5 +1,6 @@
 import React from "react";
-import { ClipboardCheck, Shield, Heart, Mail } from "lucide-react";
+import { ClipboardCheck, Shield, Heart, Mail, ExternalLink } from "lucide-react";
+import { trackEvent } from "@/lib/ga4";
 
 interface FooterProps {
   onOpenWaitlist: () => void;
@@ -11,7 +12,7 @@ export function Footer({ onOpenWaitlist, onOpenAdmin, onOpenContact }: FooterPro
   return (
     <footer className="bg-slate-900 text-slate-400 py-16 text-xs font-medium">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 pb-12 border-b border-slate-800">
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white">
@@ -44,6 +45,60 @@ export function Footer({ onOpenWaitlist, onOpenAdmin, onOpenContact }: FooterPro
               <li><a href="#templates" className="hover:text-white transition-colors">업종별 점검표 템플릿</a></li>
               <li><a href="#pricing" className="hover:text-white transition-colors">요금제 안내</a></li>
               <li><a href="#faq" className="hover:text-white transition-colors">자주 묻는 질문</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-bold text-slate-200 text-sm mb-4">건설 패밀리 솔루션</h4>
+            <ul className="space-y-2.5">
+              <li>
+                <a
+                  href="https://techplan.kr/calculator"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "techplan_calculator" })}
+                  className="hover:text-white transition-colors flex items-center gap-1"
+                >
+                  <span>테크플랜 (소방감리 배치 계산기)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500 shrink-0" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://construction-manager-ochre.vercel.app/report"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "construction_manager_report" })}
+                  className="hover:text-white transition-colors flex items-center gap-1"
+                >
+                  <span>현장노트 (작업일보·공정표)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500 shrink-0" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://seumnote.vercel.app/guide"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "seumnote_guide" })}
+                  className="hover:text-white transition-colors flex items-center gap-1"
+                >
+                  <span>세움노트 (세움터 인허가 가이드)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500 shrink-0" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://gongsu-note-326s.vercel.app/settlement"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("cross_service_click", { target: "gongsu_note_settlement" })}
+                  className="hover:text-white transition-colors flex items-center gap-1"
+                >
+                  <span>공수노트 (일당 15만 원 공제·정산)</span>
+                  <ExternalLink className="w-3 h-3 text-slate-500 shrink-0" />
+                </a>
+              </li>
             </ul>
           </div>
 

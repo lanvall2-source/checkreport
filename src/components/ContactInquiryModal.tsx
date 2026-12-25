@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Mail, X, Send, CheckCircle2, AlertCircle, Copy, Check, ExternalLink } from "lucide-react";
+import { trackEvent } from "@/lib/ga4";
 
 interface ContactInquiryModalProps {
   isOpen: boolean;
@@ -186,6 +187,12 @@ export function ContactInquiryModal({
         message: String(data.message || "문의가 접수되었습니다."),
         recipient: String(data.recipient || CONTACT_EMAIL),
         mailtoHref,
+      });
+
+      trackEvent("contact_inquiry_submit", {
+        category,
+        email_sent: Boolean(data.emailSent),
+        saved_to_crm: Boolean(data.savedToCrm),
       });
 
       setName("");

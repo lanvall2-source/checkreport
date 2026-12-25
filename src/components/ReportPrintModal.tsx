@@ -1,5 +1,6 @@
 import type { InspectionSite } from "@/types";
 import { escapeHtml, sanitizeImageUrl } from "@/lib/htmlSafe";
+import { trackEvent } from "@/lib/ga4";
 
 export function buildInspectionReportHtml(site: InspectionSite, dateLabel?: string): string {
   const currentDate =
@@ -214,6 +215,10 @@ export function buildInspectionReportHtml(site: InspectionSite, dateLabel?: stri
 }
 
 export function printInspectionReport(site: InspectionSite) {
+  trackEvent("report_print", {
+    site_name: site.siteName,
+    item_count: site.items.length,
+  });
   const printWindow = window.open("", "_blank", "width=850,height=1100");
   if (!printWindow) {
     window.print();
